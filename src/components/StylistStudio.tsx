@@ -1,40 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send, RotateCcw, Ruler, Store, Check } from 'lucide-react';
-import { calculateMensSize, formatUZS, STORE_CATALOG } from '../data/catalog';
+import { Send, RotateCcw, SlidersHorizontal, Store, Check } from 'lucide-react';
+import { formatUSD, formatUZS, GEAR_CATALOG } from '../data/catalog';
 import type {
   ChatMessage,
-  CustomerProfile,
-  FitStyle,
-  OccasionType,
-  Product,
-  SeasonType,
+  GearProduct,
+  GearRequirementProfile,
+  ShootingDirection,
+  ShootingPurpose,
   StoreInfo,
 } from '../types';
 import { ProductArtwork } from './ProductArtwork';
 
-interface StylistStudioProps {
+interface ConsultantStudioProps {
   storeInfo: StoreInfo;
   onUpdateStoreInfo: (next: StoreInfo) => void;
   onResetStoreInfo: () => void;
-  profile: CustomerProfile;
-  onUpdateProfile: (next: CustomerProfile) => void;
+  profile: GearRequirementProfile;
+  onUpdateProfile: (next: GearRequirementProfile) => void;
   messages: ChatMessage[];
   isLoading: boolean;
   error: string | null;
-  onSendMessage: (text: string, customProfile?: CustomerProfile) => void;
+  onSendMessage: (text: string, customProfile?: GearRequirementProfile) => void;
   onResetChat: () => void;
-  onSelectProduct: (product: Product) => void;
+  onSelectProduct: (product: GearProduct) => void;
   inputFocusTrigger: number;
 }
 
-const OCCASIONS: OccasionType[] = ['Ofis', 'Kundalik', "To'y/Bazm", 'Sport'];
-const SEASONS: SeasonType[] = ['Bahor-Yoz', 'Kuz-Qish', 'Barcha fasllar'];
-const FITS: FitStyle[] = ['Slim fit', 'Classic', 'Oversize'];
+const PURPOSES: ShootingPurpose[] = [
+  "To'y va tadbirlar",
+  'YouTube / Reels',
+  'Sayohat',
+  'Studiya foto',
+  "Boshlang'ich",
+];
+const DIRECTIONS: ShootingDirection[] = ['Foto + Video', 'Video', 'Foto'];
+const CONDITIONS: GearRequirementProfile['conditionPref'][] = [
+  'Barchasi',
+  'Yangi (Korobka)',
+  'B/U (Kam probeg)',
+];
 
 const STARTER_PROMPTS = [
-  "Ofis va uchrashuvlar uchun klassik ko'rinish yig'moqchiman",
-  "Bo'yim 178 sm, vaznim 76 kg. Qaysi o'lcham mos keladi?",
-  "Yozgi tadbir uchun nafas oladigan ko'ylak va shim kerak",
+  "To'y va tadbirlar uchun $2,000–$2,500 atrofida kamera kerak",
+  "YouTube va Reels bloging uchun yengil kamera tavsiya qiling",
+  "Sony A7 IV va Canon EOS R6 Mark II o'rtasida qaysi biri yaxshi?",
 ];
 
 export function StylistStudio({
@@ -50,14 +59,21 @@ export function StylistStudio({
   onResetChat,
   onSelectProduct,
   inputFocusTrigger,
-}: StylistStudioProps) {
+}: ConsultantStudioProps) {
   const [input, setInput] = useState('');
   const [activeSideTab, setActiveSideTab] = useState<'profile' | 'store'>('profile');
   const [savedNotice, setSavedNotice] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const recommendedSize = calculateMensSize(profile.heightCm, profile.weightKg, profile.fit);
+  const matchingCount = GEAR_CATALOG.filter((item) => {
+    const budgetOk = item.priceUSD <= profile.budgetUSD + 250;
+    const condOk =
+      profile.conditionPref === 'Barchasi' || item.condition === profile.conditionPref;
+    const purposeOk = !profile.purpose || item.purposes.includes(profile.purpose);
+    const dirOk = item.directions.includes(profile.direction);
+    return budgetOk && condOk && purposeOk && dirOk;
+  }).length;
 
   useEffect(() => {
     if (chatScrollRef.current) {
@@ -79,13 +95,13 @@ export function StylistStudio({
     onSendMessage(trimmed);
   }
 
-  function handleSendProfileToStylist() {
+  function handleSendProfileToConsultant() {
     const parts = [
-      `Mening bo'yim ${profile.heightCm} sm, vaznim ${profile.weightKg} kg.`,
-      profile.occasion ? `Tadbir: ${profile.occasion}.` : null,
-      profile.season ? `Fasl: ${profile.season}.` : null,
-      `Yoqtirgan bichim: ${profile.fit}.`,
-      "Menga mos o'lcham va to'liq kiyim kombinatsiyasi tavsiya qiling.",
+      profile.purpose ? `Maqsadim: ${profile.purpose}.` : "Maqsadim bo'yicha maslahat kerak.",
+      `Yo'nalish: ${profile.direction}.`,
+      `Byudjetim taxminan ${formatUSD(profile.budgetUSD)}.`,
+      profile.conditionPref !== 'Barchasi' ? `Holat xohishi: ${profile.conditionPref}.` : null,
+      "Menga mos kamera va to'liq komplektatsiya tavsiya qiling.",
     ]
       .filter(Boolean)
       .join(' ');
@@ -99,15 +115,15 @@ export function StylistStudio({
   }
 
   return (
-    <section id="stilist" className="py-14 lg:py-16 border-b border-[#E2E5E9] bg-[#F8F9FA]">
+    <section id="konsultant" className="py-14 lg:py-16 border-b border-[#E2E5E9] bg-[#F7F8FA]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <p className="text-xs font-medium text-[#4A5056] mb-1.5">
-              Shaxsiy konsultatsiya va o&apos;lcham tanlash
+              Fotograf-videograf konsultatsiyasi · Aniq taqqoslash va komplektatsiya
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#14171A] text-balance">
-              Stilist bilan jonli suhbat
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#14171A] text-balance">
+              Mutaxassis bilan jonli suhbat
             </h2>
           </div>
 
@@ -123,29 +139,33 @@ export function StylistStudio({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left 7 cols: Chat Workbench */}
-          <div className="lg:col-span-7 flex flex-col bg-white border border-[#E2E5E9] rounded-xl overflow-hidden min-h-[560px] max-h-[680px]">
+          <div className="lg:col-span-7 flex flex-col bg-white border border-[#E2E5E9] rounded-xl overflow-hidden min-h-[580px] max-h-[700px]">
             <div className="px-5 py-3.5 border-b border-[#E2E5E9] flex items-center justify-between gap-4 bg-white">
               <div>
                 <div className="text-sm font-semibold text-[#14171A]">
-                  {storeInfo.name} Bosh Stilisti
+                  {storeInfo.name} Bosh Konsultanti
                 </div>
                 <div className="text-xs text-[#4A5056]">
-                  O&apos;zbek tilida individual maslahat · O&apos;lcham va kombinatsiya
+                  Full Frame, Crop, FPS va obyektiv tanlashda oddiy tilda yordam
                 </div>
               </div>
-              <div className="text-xs text-[#4A5056] tabular-nums whitespace-nowrap shrink-0">
+              <div className="font-mono-tech text-xs text-[#4A5056] whitespace-nowrap shrink-0">
                 {storeInfo.hours}
               </div>
             </div>
 
             <div
               ref={chatScrollRef}
-              className="flex-1 overflow-y-auto px-5 py-5 space-y-5 bg-[#F8F9FA]/50"
+              className="flex-1 overflow-y-auto px-5 py-5 space-y-5 bg-[#F7F8FA]/60"
             >
               {messages.map((msg) => {
                 const recommendedProducts = (msg.recommendedProductIds || [])
-                  .map((id) => STORE_CATALOG.find((p) => p.id === id))
-                  .filter((p): p is Product => Boolean(p));
+                  .map((id) => GEAR_CATALOG.find((p) => p.id === id))
+                  .filter((p): p is GearProduct => Boolean(p));
+
+                const comparedProducts = (msg.comparisonProductIds || [])
+                  .map((id) => GEAR_CATALOG.find((p) => p.id === id))
+                  .filter((p): p is GearProduct => Boolean(p));
 
                 const isUser = msg.role === 'user';
 
@@ -155,46 +175,97 @@ export function StylistStudio({
                     className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                   >
                     <div
-                      className={`max-w-[88%] rounded-xl px-4 py-3 text-[15px] leading-relaxed ${
+                      className={`max-w-[90%] rounded-xl px-4 py-3 text-[15px] leading-relaxed ${
                         isUser
-                          ? 'bg-[#1B365D] text-white'
+                          ? 'bg-[#1E3A8A] text-white'
                           : 'bg-white text-[#14171A] border border-[#E2E5E9]'
                       }`}
                     >
                       <FormattedMessageText text={msg.text} isUser={isUser} />
-
-                      {msg.detectedSize && !isUser && (
-                        <div className="mt-3 pt-2.5 border-t border-[#E2E5E9] flex items-center gap-2 text-xs font-medium text-[#1B365D]">
-                          <Ruler className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span className="tabular-nums">
-                            Tavsiya etilgan o&apos;lcham: {msg.detectedSize}
-                          </span>
-                        </div>
-                      )}
                     </div>
 
-                    {/* Recommended products cross-sell strip */}
+                    {/* Inline Side-by-Side Comparison when AI compares 2 models */}
+                    {comparedProducts.length === 2 && (
+                      <div className="mt-3 w-full max-w-[96%] bg-white border border-[#E2E5E9] rounded-xl overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr className="border-b border-[#E2E5E9] bg-[#F7F8FA]">
+                              <th className="py-2.5 px-3 font-semibold text-[#4A5056]">Parametr</th>
+                              <th className="py-2.5 px-3 font-semibold text-[#14171A]">
+                                {comparedProducts[0].name}
+                              </th>
+                              <th className="py-2.5 px-3 font-semibold text-[#14171A]">
+                                {comparedProducts[1].name}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E2E5E9]">
+                            <tr>
+                              <td className="py-2 px-3 text-[#4A5056] font-medium">Narxi</td>
+                              <td className="py-2 px-3 font-mono-tech font-semibold text-[#1E3A8A]">
+                                {formatUSD(comparedProducts[0].priceUSD)}
+                              </td>
+                              <td className="py-2 px-3 font-mono-tech font-semibold text-[#1E3A8A]">
+                                {formatUSD(comparedProducts[1].priceUSD)}
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className="py-2 px-3 text-[#4A5056] font-medium">Sensor</td>
+                              <td className="py-2 px-3 text-[#14171A]">
+                                {comparedProducts[0].sensorOrType}
+                              </td>
+                              <td className="py-2 px-3 text-[#14171A]">
+                                {comparedProducts[1].sensorOrType}
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className="py-2 px-3 text-[#4A5056] font-medium">Video</td>
+                              <td className="py-2 px-3 text-[#14171A]">
+                                {comparedProducts[0].videoSpec}
+                              </td>
+                              <td className="py-2 px-3 text-[#14171A]">
+                                {comparedProducts[1].videoSpec}
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className="py-2 px-3 text-[#4A5056] font-medium">Stabilizatsiya</td>
+                              <td className="py-2 px-3 text-[#14171A]">
+                                {comparedProducts[0].stabilizationSpec}
+                              </td>
+                              <td className="py-2 px-3 text-[#14171A]">
+                                {comparedProducts[1].stabilizationSpec}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {/* Recommended gear & komplektatsiya cards */}
                     {recommendedProducts.length > 0 && (
-                      <div className="mt-3 w-full max-w-[94%] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="mt-3 w-full max-w-[96%] grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {recommendedProducts.map((item) => (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => onSelectProduct(item)}
-                            className="group flex items-center gap-3 p-2.5 bg-white border border-[#E2E5E9] hover:border-[#1B365D] rounded-lg text-left transition-colors cursor-pointer"
+                            className="group flex items-center gap-3 p-2.5 bg-white border border-[#E2E5E9] hover:border-[#1E3A8A] rounded-lg text-left transition-colors cursor-pointer"
                           >
-                            <div className="w-16 h-14 rounded-md overflow-hidden shrink-0 bg-[#ECEEF1]">
+                            <div className="w-16 h-14 rounded-md overflow-hidden shrink-0 bg-[#ECEEF2]">
                               <ProductArtwork product={item} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs text-[#4A5056] truncate">
-                                {item.category} · {item.fit}
+                              <div className="text-[11px] text-[#4A5056] truncate">
+                                {item.brand} · {item.condition}
                               </div>
                               <div className="text-sm font-semibold text-[#14171A] truncate">
                                 {item.name}
                               </div>
-                              <div className="text-xs font-medium text-[#1B365D] tabular-nums mt-0.5">
-                                {formatUZS(item.priceUZS)}
+                              <div className="font-mono-tech text-xs font-semibold text-[#1E3A8A] mt-0.5">
+                                {formatUSD(item.priceUSD)}{' '}
+                                <span className="font-sans font-normal text-[#4A5056]">
+                                  · {formatUZS(item.priceUZS)}
+                                </span>
                               </div>
                             </div>
                           </button>
@@ -202,7 +273,7 @@ export function StylistStudio({
                       </div>
                     )}
 
-                    {/* Quick reply suggestions on the latest assistant message */}
+                    {/* Quick reply buttons */}
                     {!isUser &&
                       msg.id === messages[messages.length - 1]?.id &&
                       msg.quickReplies &&
@@ -214,7 +285,7 @@ export function StylistStudio({
                               key={qr}
                               type="button"
                               onClick={() => onSendMessage(qr)}
-                              className="px-3 py-1.5 text-xs font-medium text-[#1B365D] bg-white border border-[#D4D8DD] hover:border-[#1B365D] rounded-lg transition-colors cursor-pointer text-left"
+                              className="px-3 py-1.5 text-xs font-medium text-[#1E3A8A] bg-white border border-[#D4D8DD] hover:border-[#1E3A8A] rounded-lg transition-colors cursor-pointer text-left"
                             >
                               {qr}
                             </button>
@@ -228,7 +299,7 @@ export function StylistStudio({
               {isLoading && (
                 <div className="flex items-start">
                   <div className="bg-white border border-[#E2E5E9] rounded-xl px-4 py-3 text-sm text-[#4A5056]">
-                    Stilist javob tayyorlamoqda...
+                    Mutaxassis texnik ko&apos;rsatkichlarni solishtirmoqda...
                   </div>
                 </div>
               )}
@@ -243,7 +314,6 @@ export function StylistStudio({
               )}
             </div>
 
-            {/* Starter Prompts when chat only has welcome message */}
             {messages.length <= 1 && !isLoading && (
               <div className="px-5 py-2.5 border-t border-[#E2E5E9] bg-white flex flex-wrap gap-2">
                 {STARTER_PROMPTS.map((prompt) => (
@@ -268,15 +338,15 @@ export function StylistStudio({
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Savolingizni yozing (masalan: to'y uchun kostyum yoki o'lcham tanlash)..."
+                placeholder="Savolingizni yozing (masalan: Sony A7 IV vs Canon R6 II yoki byudjet)..."
                 disabled={isLoading}
-                className="flex-1 min-w-0 px-3.5 py-2.5 text-sm text-[#14171A] placeholder:text-[#7A8189] bg-[#F8F9FA] border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                className="flex-1 min-w-0 px-3.5 py-2.5 text-sm text-[#14171A] placeholder:text-[#7A8189] bg-[#F7F8FA] border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
               />
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
                 aria-label="Xabar yuborish"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#1B365D] hover:bg-[#142947] disabled:opacity-45 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-[#172D6B] disabled:opacity-45 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Yuborish</span>
                 <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -284,7 +354,7 @@ export function StylistStudio({
             </form>
           </div>
 
-          {/* Right 5 cols: Size Finder & Store Settings */}
+          {/* Right 5 cols: Need & Budget Selector + Store Settings */}
           <div className="lg:col-span-5 bg-white border border-[#E2E5E9] rounded-xl p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-1 p-1 bg-[#F1F3F5] rounded-lg mb-5">
@@ -297,8 +367,8 @@ export function StylistStudio({
                       : 'text-[#4A5056] hover:text-[#14171A]'
                   }`}
                 >
-                  <Ruler className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>O&apos;lcham va uslub</span>
+                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Ehtiyoj va Byudjet</span>
                 </button>
                 <button
                   type="button"
@@ -316,143 +386,122 @@ export function StylistStudio({
 
               {activeSideTab === 'profile' ? (
                 <div className="space-y-5">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium text-[#4A5056] mb-1.5">
-                        <label htmlFor="height-input">Bo&apos;yingiz (sm)</label>
-                        <span className="font-semibold text-[#14171A] tabular-nums">
-                          {profile.heightCm} sm
-                        </span>
-                      </div>
-                      <input
-                        id="height-input"
-                        type="range"
-                        min={158}
-                        max={205}
-                        value={profile.heightCm}
-                        onChange={(e) =>
-                          onUpdateProfile({ ...profile, heightCm: Number(e.target.value) })
-                        }
-                        className="w-full accent-[#1B365D] cursor-pointer"
-                      />
+                  <div>
+                    <div className="text-xs font-medium text-[#4A5056] mb-2">
+                      1. Asosiy maqsadingiz
                     </div>
-
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium text-[#4A5056] mb-1.5">
-                        <label htmlFor="weight-input">Vazningiz (kg)</label>
-                        <span className="font-semibold text-[#14171A] tabular-nums">
-                          {profile.weightKg} kg
-                        </span>
-                      </div>
-                      <input
-                        id="weight-input"
-                        type="range"
-                        min={52}
-                        max={128}
-                        value={profile.weightKg}
-                        onChange={(e) =>
-                          onUpdateProfile({ ...profile, weightKg: Number(e.target.value) })
-                        }
-                        className="w-full accent-[#1B365D] cursor-pointer"
-                      />
+                    <div className="flex flex-wrap gap-2">
+                      {PURPOSES.map((purpose) => (
+                        <button
+                          key={purpose}
+                          type="button"
+                          onClick={() =>
+                            onUpdateProfile({
+                              ...profile,
+                              purpose: profile.purpose === purpose ? '' : purpose,
+                            })
+                          }
+                          className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                            profile.purpose === purpose
+                              ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
+                              : 'bg-white text-[#14171A] border-[#D4D8DD] hover:border-[#14171A]'
+                          }`}
+                        >
+                          {purpose}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
                   <div>
                     <div className="text-xs font-medium text-[#4A5056] mb-2">
-                      Yoqtirgan tikilish uslubi (Fit)
+                      2. Asosiy yo&apos;nalish
                     </div>
                     <div className="grid grid-cols-3 gap-2">
-                      {FITS.map((fit) => (
+                      {DIRECTIONS.map((dir) => (
                         <button
-                          key={fit}
+                          key={dir}
                           type="button"
-                          onClick={() => onUpdateProfile({ ...profile, fit })}
-                          className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                            profile.fit === fit
-                              ? 'bg-[#1B365D] text-white border-[#1B365D]'
+                          onClick={() => onUpdateProfile({ ...profile, direction: dir })}
+                          className={`px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                            profile.direction === dir
+                              ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                               : 'bg-white text-[#14171A] border-[#D4D8DD] hover:border-[#14171A]'
                           }`}
                         >
-                          {fit}
+                          {dir}
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-xs font-medium text-[#4A5056] mb-2">Tadbir turi</div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {OCCASIONS.map((occ) => (
-                        <button
-                          key={occ}
-                          type="button"
-                          onClick={() =>
-                            onUpdateProfile({
-                              ...profile,
-                              occasion: profile.occasion === occ ? '' : occ,
-                            })
-                          }
-                          className={`px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                            profile.occasion === occ
-                              ? 'bg-[#1B365D] text-white border-[#1B365D]'
-                              : 'bg-white text-[#14171A] border-[#D4D8DD] hover:border-[#14171A]'
-                          }`}
-                        >
-                          {occ}
-                        </button>
-                      ))}
+                    <div className="flex items-center justify-between text-xs font-medium text-[#4A5056] mb-1.5">
+                      <label htmlFor="budget-slider">3. Ajratilgan byudjet</label>
+                      <span className="font-mono-tech font-semibold text-[#1E3A8A]">
+                        {formatUSD(profile.budgetUSD)}
+                      </span>
+                    </div>
+                    <input
+                      id="budget-slider"
+                      type="range"
+                      min={400}
+                      max={3500}
+                      step={50}
+                      value={profile.budgetUSD}
+                      onChange={(e) =>
+                        onUpdateProfile({ ...profile, budgetUSD: Number(e.target.value) })
+                      }
+                      className="w-full accent-[#1E3A8A] cursor-pointer"
+                    />
+                    <div className="flex justify-between font-mono-tech text-[11px] text-[#7A8189] mt-1">
+                      <span>$400</span>
+                      <span>$1 500</span>
+                      <span>$3 500</span>
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-xs font-medium text-[#4A5056] mb-2">Fasl</div>
+                    <div className="text-xs font-medium text-[#4A5056] mb-2">
+                      Texnika holati
+                    </div>
                     <div className="grid grid-cols-3 gap-2">
-                      {SEASONS.map((s) => (
+                      {CONDITIONS.map((cond) => (
                         <button
-                          key={s}
+                          key={cond}
                           type="button"
-                          onClick={() =>
-                            onUpdateProfile({
-                              ...profile,
-                              season: profile.season === s ? '' : s,
-                            })
-                          }
-                          className={`px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                            profile.season === s
-                              ? 'bg-[#1B365D] text-white border-[#1B365D]'
+                          onClick={() => onUpdateProfile({ ...profile, conditionPref: cond })}
+                          className={`px-2 py-2 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap truncate cursor-pointer ${
+                            profile.conditionPref === cond
+                              ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                               : 'bg-white text-[#14171A] border-[#D4D8DD] hover:border-[#14171A]'
                           }`}
                         >
-                          {s}
+                          {cond}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Size Result Box (no nested rounded box clutter: clean hairline surface) */}
                   <div className="pt-4 border-t border-[#E2E5E9]">
-                    <div className="flex items-baseline justify-between gap-4 mb-1.5">
+                    <div className="flex items-baseline justify-between gap-4 mb-1">
                       <span className="text-xs font-medium text-[#4A5056]">
-                        Sizga mos taxminiy o&apos;lcham
+                        Katalogdagi mos variantlar
                       </span>
-                      <span className="font-display text-2xl font-semibold text-[#1B365D] tabular-nums">
-                        {recommendedSize.label}
+                      <span className="font-mono-tech text-lg font-semibold text-[#1E3A8A]">
+                        {matchingCount} ta model
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-[#4A5056] tabular-nums mb-2">
-                      <span>Ko&apos;krak: {recommendedSize.chestCm}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Bel: {recommendedSize.waistCm}</span>
-                    </div>
-                    <p className="text-xs text-[#4A5056] leading-relaxed">{recommendedSize.note}</p>
+                    <p className="text-xs text-[#4A5056] leading-relaxed">
+                      Barcha texnikalarga 1 yillik rasmiy kafolat, Trade-in va Uzum Nasiya mavjud.
+                    </p>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSaveStoreEdit} className="space-y-3.5">
+                <form onSubmit={handleSaveStoreEdit} className="space-y-3">
                   <p className="text-xs text-[#4A5056] leading-relaxed">
-                    Do&apos;kon ma&apos;lumotlarini o&apos;zgartirsangiz, AI stilist darhol yangi
-                    ma&apos;lumotlar asosida javob beradi.
+                    Do&apos;kon ma&apos;lumotlarini tahrirlasangiz, konsultant darhol yangi
+                    shartlar bilan ishlaydi.
                   </p>
 
                   <div>
@@ -463,7 +512,7 @@ export function StylistStudio({
                       type="text"
                       value={storeInfo.name}
                       onChange={(e) => onUpdateStoreInfo({ ...storeInfo, name: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                      className="w-full px-3 py-1.5 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
                     />
                   </div>
 
@@ -477,11 +526,11 @@ export function StylistStudio({
                       onChange={(e) =>
                         onUpdateStoreInfo({ ...storeInfo, address: e.target.value })
                       }
-                      className="w-full px-3 py-2 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                      className="w-full px-3 py-1.5 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-xs font-medium text-[#4A5056] mb-1">
                         Ish vaqti
@@ -492,7 +541,7 @@ export function StylistStudio({
                         onChange={(e) =>
                           onUpdateStoreInfo({ ...storeInfo, hours: e.target.value })
                         }
-                        className="w-full px-3 py-2 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                        className="w-full px-3 py-1.5 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
                       />
                     </div>
                     <div>
@@ -505,14 +554,14 @@ export function StylistStudio({
                         onChange={(e) =>
                           onUpdateStoreInfo({ ...storeInfo, contact: e.target.value })
                         }
-                        className="w-full px-3 py-2 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                        className="w-full px-3 py-1.5 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
                       />
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium text-[#4A5056] mb-1">
-                      Yetkazib berish shartlari
+                      Yetkazib berish
                     </label>
                     <input
                       type="text"
@@ -520,7 +569,7 @@ export function StylistStudio({
                       onChange={(e) =>
                         onUpdateStoreInfo({ ...storeInfo, delivery: e.target.value })
                       }
-                      className="w-full px-3 py-2 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                      className="w-full px-3 py-1.5 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
                     />
                   </div>
 
@@ -534,7 +583,7 @@ export function StylistStudio({
                       onChange={(e) =>
                         onUpdateStoreInfo({ ...storeInfo, payment: e.target.value })
                       }
-                      className="w-full px-3 py-2 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1B365D]"
+                      className="w-full px-3 py-1.5 text-sm border border-[#D4D8DD] rounded-lg focus:outline-none focus:border-[#1E3A8A]"
                     />
                   </div>
 
@@ -544,11 +593,11 @@ export function StylistStudio({
                       onClick={onResetStoreInfo}
                       className="text-xs font-medium text-[#4A5056] hover:text-[#14171A] underline underline-offset-4 cursor-pointer"
                     >
-                      Standart holatga qaytarish
+                      Standartga qaytarish
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1B365D] hover:bg-[#142947] rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1E3A8A] hover:bg-[#172D6B] rounded-lg transition-colors cursor-pointer"
                     >
                       {savedNotice ? (
                         <>
@@ -567,11 +616,11 @@ export function StylistStudio({
             {activeSideTab === 'profile' && (
               <button
                 type="button"
-                onClick={handleSendProfileToStylist}
+                onClick={handleSendProfileToConsultant}
                 disabled={isLoading}
-                className="mt-5 w-full px-4 py-3 text-sm font-semibold text-white bg-[#1B365D] hover:bg-[#142947] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+                className="mt-5 w-full px-4 py-3 text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-[#172D6B] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
               >
-                Parametrlarni stilistga yuborish
+                Parametrlarni mutaxassisga yuborish
               </button>
             )}
           </div>
@@ -588,7 +637,8 @@ function FormattedMessageText({ text, isUser }: { text: string; isUser: boolean 
     <div className="space-y-2">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
-        const isBullet = trimmed.startsWith('- ') || trimmed.startsWith('• ') || trimmed.startsWith('* ');
+        const isBullet =
+          trimmed.startsWith('- ') || trimmed.startsWith('• ') || trimmed.startsWith('* ');
         const cleanLine = isBullet ? trimmed.slice(2) : trimmed;
 
         if (isBullet) {
@@ -596,7 +646,7 @@ function FormattedMessageText({ text, isUser }: { text: string; isUser: boolean 
             <div key={idx} className="flex items-start gap-2 pl-1">
               <span
                 className={`mt-2 w-1 h-1 rounded-full shrink-0 ${
-                  isUser ? 'bg-white/80' : 'bg-[#1B365D]'
+                  isUser ? 'bg-white/80' : 'bg-[#1E3A8A]'
                 }`}
                 aria-hidden="true"
               />

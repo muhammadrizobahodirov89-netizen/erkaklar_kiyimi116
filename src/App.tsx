@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { calculateMensSize, DEFAULT_STORE_INFO } from './data/catalog';
+import { DEFAULT_STORE_INFO } from './data/catalog';
 import type {
   CartItem,
   ChatMessage,
-  CustomerProfile,
-  Product,
+  GearProduct,
+  GearRequirementProfile,
   StoreInfo,
 } from './types';
 import { Header } from './components/Header';
@@ -16,19 +16,20 @@ import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 
-const STORE_INFO_KEY = 'sarbon_store_info_v1';
-const CART_STORAGE_KEY = 'sarbon_cart_v1';
+const STORE_INFO_KEY = 'kadrpro_store_info_v1';
+const CART_STORAGE_KEY = 'kadrpro_cart_v1';
 
 function createInitialWelcome(storeName: string): ChatMessage {
   return {
     id: 'welcome',
     role: 'model',
-    text: `Assalomu alaykum! **${storeName}** do'koniga xush kelibsiz. Men sizning shaxsiy stilist-konsultantingizman.\n- Qaysi tadbir (ofis, kundalik, to'y/bazm) va fasl uchun kiyim qidirayapsiz?\n- Agar aniq o'lchamingizni bilmasangiz, bo'yingiz (sm) va vazningizni (kg) ayting — mos bichim va to'liq obraz tanlab beraman.`,
+    text: `Assalomu alaykum! **${storeName}** foto va video texnika do'koniga xush kelibsiz. Men sizning shaxsiy konsultant-videografingizman.\n- Sizga eng to'g'ri kamera yoki obyektivni tanlashim uchun ayting-chi: **maqsadingiz nima** (to'y, YouTube/Reels, sayohat yoki studiya), ko'proq **foto olasizmi yoki video**, va **byudjetingiz** taxminan qancha?`,
     recommendedProductIds: [],
+    comparisonProductIds: [],
     quickReplies: [
-      'Ofis uchun kostyum va ko‘ylak kerak',
-      'Kundalik smart-casual to‘plam tavsiya qiling',
-      'O‘lchamimni aniqlab bering',
+      "To'y va tadbirlar uchun $2,200 atrofida gibrid kamera kerak",
+      'YouTube va Reels bloging uchun yengil kamera tavsiya qiling',
+      'Sony A7 IV va Canon R6 Mark II farqini tushuntiring',
     ],
     timestamp: new Date().toISOString(),
   };
@@ -55,12 +56,11 @@ export default function App() {
     return [];
   });
 
-  const [profile, setProfile] = useState<CustomerProfile>({
-    heightCm: 178,
-    weightKg: 76,
-    occasion: '',
-    season: '',
-    fit: 'Classic',
+  const [profile, setProfile] = useState<GearRequirementProfile>({
+    purpose: '',
+    direction: 'Foto + Video',
+    budgetUSD: 2200,
+    conditionPref: 'Barchasi',
   });
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
@@ -68,7 +68,7 @@ export default function App() {
   ]);
   const [isLoading, setIsLoading] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<GearProduct | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [inputFocusTrigger, setInputFocusTrigger] = useState(0);
 
@@ -88,9 +88,7 @@ export default function App() {
     }
   }, [cart]);
 
-  const recommendedSize = calculateMensSize(profile.heightCm, profile.weightKg, profile.fit);
-
-  async function sendStylistMessage(text: string, customProfile?: CustomerProfile) {
+  async function sendConsultantMessage(text: string, customProfile?: GearRequirementProfile) {
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -125,7 +123,7 @@ export default function App() {
         role: 'model',
         text: data.reply,
         recommendedProductIds: data.recommendedProductIds || [],
-        detectedSize: data.detectedSize || null,
+        comparisonProductIds: data.comparisonProductIds || [],
         quickReplies: data.quickReplies || [],
         timestamp: new Date().toISOString(),
       };
@@ -143,26 +141,28 @@ export default function App() {
     setMessages([createInitialWelcome(storeInfo.name)]);
   }
 
-  function handleAddToCart(product: Product, size: string) {
+  function handleAddToCart(product: GearProduct, packageOption: string) {
     setCart((prev) => {
-      const existing = prev.find((i) => i.product.id === product.id && i.size === size);
+      const existing = prev.find(
+        (i) => i.product.id === product.id && i.packageOption === packageOption
+      );
       if (existing) {
         return prev.map((i) =>
-          i.product.id === product.id && i.size === size
+          i.product.id === product.id && i.packageOption === packageOption
             ? { ...i, quantity: i.quantity + 1 }
             : i
         );
       }
-      return [...prev, { product, size, quantity: 1 }];
+      return [...prev, { product, packageOption, quantity: 1 }];
     });
     setIsCartOpen(true);
   }
 
-  function handleUpdateCartQty(productId: string, size: string, delta: number) {
+  function handleUpdateCartQty(productId: string, packageOption: string, delta: number) {
     setCart((prev) =>
       prev
         .map((i) =>
-          i.product.id === productId && i.size === size
+          i.product.id === productId && i.packageOption === packageOption
             ? { ...i, quantity: i.quantity + delta }
             : i
         )
@@ -170,28 +170,38 @@ export default function App() {
     );
   }
 
-  function handleRemoveCartItem(productId: string, size: string) {
-    setCart((prev) => prev.filter((i) => !(i.product.id === productId && i.size === size)));
+  function handleRemoveCartItem(productId: string, packageOption: string) {
+    setCart((prev) =>
+      prev.filter((i) => !(i.product.id === productId && i.packageOption === packageOption))
+    );
   }
 
-  function handleAskStylistAboutProduct(product: Product) {
-    const stylistSection = document.getElementById('stilist');
-    stylistSection?.scrollIntoView({ behavior: 'smooth' });
-    sendStylistMessage(
-      `"${product.name}" bilan qanday shim, poyabzal va aksessuarlarni uyg'unlashtirib kiyishni tavsiya qilasiz?`
+  function handleAskConsultantAboutProduct(product: GearProduct) {
+    const consultSection = document.getElementById('konsultant');
+    consultSection?.scrollIntoView({ behavior: 'smooth' });
+    sendConsultantMessage(
+      `"${product.name}" uchun qaysi obyektiv, SD UHS-II karta, batareya, shtativ yoki mikrofonni komplektatsiya sifatida tavsiya qilasiz?`
+    );
+  }
+
+  function handleAskCompareInChat(first: GearProduct, second: GearProduct) {
+    const consultSection = document.getElementById('konsultant');
+    consultSection?.scrollIntoView({ behavior: 'smooth' });
+    sendConsultantMessage(
+      `"${first.name}" va "${second.name}" modellarini sensor, video, avtofokus va narx bo'yicha xolis taqqoslab bering. Qaysi vaziyatda qaysi biri afzal?`
     );
   }
 
   function handleStartConsult() {
-    const stylistSection = document.getElementById('stilist');
-    stylistSection?.scrollIntoView({ behavior: 'smooth' });
+    const consultSection = document.getElementById('konsultant');
+    consultSection?.scrollIntoView({ behavior: 'smooth' });
     setInputFocusTrigger((n) => n + 1);
   }
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#14171A]">
+    <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#14171A]">
       <Header
         storeName={storeInfo.name}
         cartCount={cartCount}
@@ -210,16 +220,16 @@ export default function App() {
           messages={messages}
           isLoading={isLoading}
           error={chatError}
-          onSendMessage={sendStylistMessage}
+          onSendMessage={sendConsultantMessage}
           onResetChat={handleResetChat}
           onSelectProduct={setSelectedProduct}
           inputFocusTrigger={inputFocusTrigger}
         />
 
         <CatalogSection
-          recommendedSizeLabel={recommendedSize.label}
           onSelectProduct={setSelectedProduct}
           onQuickAdd={handleAddToCart}
+          onAskCompareInChat={handleAskCompareInChat}
         />
 
         <SizeGuideSection />
@@ -229,10 +239,9 @@ export default function App() {
 
       <ProductModal
         product={selectedProduct}
-        recommendedSizeLabel={recommendedSize.label}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
-        onAskStylistAboutProduct={handleAskStylistAboutProduct}
+        onAskConsultantAboutProduct={handleAskConsultantAboutProduct}
         onSelectProduct={setSelectedProduct}
       />
 

@@ -1,38 +1,53 @@
-export type ProductCategory =
-  | 'Kostyum va Pijak'
-  | "Ko'ylak"
-  | 'Shim'
-  | 'Poyabzal'
-  | 'Aksessuar';
+export type GearCategory =
+  | 'Kameralar'
+  | 'Obyektivlar'
+  | 'Dron va Stabilizator'
+  | 'Chiroq va Audio'
+  | 'Komplektatsiya';
 
-export type FitStyle = 'Slim fit' | 'Classic' | 'Oversize';
+export type ShootingPurpose =
+  | "To'y va tadbirlar"
+  | 'YouTube / Reels'
+  | 'Sayohat'
+  | 'Studiya foto'
+  | "Boshlang'ich";
 
-export type OccasionType = 'Ofis' | 'Kundalik' | "To'y/Bazm" | 'Sport';
+export type ShootingDirection = 'Foto' | 'Video' | 'Foto + Video';
 
-export type SeasonType = 'Bahor-Yoz' | 'Kuz-Qish' | 'Barcha fasllar';
+export type GearCondition = 'Yangi (Korobka)' | 'B/U (Kam probeg)';
 
-export interface Product {
+export interface GearProduct {
   id: string;
   name: string;
-  category: ProductCategory;
+  brand: 'Sony' | 'Canon' | 'Nikon' | 'Fujifilm' | 'DJI' | 'Godox' | 'SanDisk / Sony';
+  category: GearCategory;
+  priceUSD: number;
   priceUZS: number;
-  fabric: string;
-  fit: FitStyle;
-  occasions: OccasionType[];
-  seasons: SeasonType[];
-  sizes: string[];
-  color: string;
-  swatchHex: string;
+  condition: GearCondition;
+  shutterCount?: string;
+  warranty: string;
+  sensorOrType: string;
+  videoSpec: string;
+  autofocusSpec: string;
+  stabilizationSpec: string;
+  idealFor: string;
+  purposes: ShootingPurpose[];
+  directions: ShootingDirection[];
+  threePillars: {
+    sensorQuality: string;
+    videoCapability: string;
+    idealUser: string;
+  };
   image: string | null;
-  garmentSilhouette: 'suit' | 'shirt' | 'trousers' | 'shoes' | 'accessories' | 'knitwear' | 'coat';
-  description: string;
-  stylingNote: string;
-  pairWithIds: string[];
-  stockTag?: string;
+  schematicType: 'mirrorless' | 'lens' | 'gimbal' | 'light' | 'kit';
+  kitWithIds: string[];
+  tag?: string;
 }
 
 export interface StoreInfo {
   name: string;
+  assortment: string;
+  services: string;
   address: string;
   hours: string;
   delivery: string;
@@ -40,21 +55,11 @@ export interface StoreInfo {
   contact: string;
 }
 
-export interface CustomerProfile {
-  heightCm: number;
-  weightKg: number;
-  occasion: OccasionType | '';
-  season: SeasonType | '';
-  fit: FitStyle;
-}
-
-export interface SizeRecommendation {
-  intl: 'S' | 'M' | 'L' | 'XL' | 'XXL';
-  numeric: 46 | 48 | 50 | 52 | 54;
-  label: string;
-  chestCm: string;
-  waistCm: string;
-  note: string;
+export interface GearRequirementProfile {
+  purpose: ShootingPurpose | '';
+  direction: ShootingDirection;
+  budgetUSD: number;
+  conditionPref: 'Barchasi' | 'Yangi (Korobka)' | 'B/U (Kam probeg)';
 }
 
 export interface ChatMessage {
@@ -62,20 +67,23 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   recommendedProductIds?: string[];
-  detectedSize?: string | null;
+  comparisonProductIds?: string[];
   quickReplies?: string[];
   timestamp: string;
 }
 
 export interface CartItem {
-  product: Product;
-  size: string;
+  product: GearProduct;
+  packageOption: string;
   quantity: number;
 }
 
-export type PaymentMethod = 'Naqd' | 'Click' | 'Payme' | 'Uzum Nasiya';
+export type PaymentMethod = 'Naqd' | 'Click' | 'Payme' | 'Uzum Nasiya' | 'Perechisleniye';
 
-export type DeliveryMethod = 'Toshkent (2 soat)' | 'Viloyatlar (1-2 kun)' | "Do'kondan olib ketish";
+export type DeliveryMethod =
+  | 'Toshkent (Bepul kuryer)'
+  | "Viloyatlar (Sug'urtalangan pochta 1-2 kun)"
+  | "Do'kondan olib ketish";
 
 export interface OrderReceipt {
   orderId: string;
@@ -84,7 +92,8 @@ export interface OrderReceipt {
   address: string;
   paymentMethod: PaymentMethod;
   deliveryMethod: DeliveryMethod;
-  items: { name: string; size: string; quantity: number; priceUZS: number }[];
+  items: { name: string; packageOption: string; quantity: number; priceUSD: number; priceUZS: number }[];
+  totalUSD: number;
   totalUZS: number;
   createdAt: string;
   estimatedDelivery: string;

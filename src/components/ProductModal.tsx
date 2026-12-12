@@ -1,42 +1,42 @@
 import { useState, useEffect } from 'react';
-import { X, MessageSquare, ShoppingBag } from 'lucide-react';
-import { formatUZS, STORE_CATALOG } from '../data/catalog';
-import type { Product } from '../types';
+import { X, MessageSquare, ShoppingBag, Plus } from 'lucide-react';
+import { formatUSD, formatUZS, GEAR_CATALOG } from '../data/catalog';
+import type { GearProduct } from '../types';
 import { ProductArtwork } from './ProductArtwork';
 
 interface ProductModalProps {
-  product: Product | null;
-  recommendedSizeLabel: string;
+  product: GearProduct | null;
   onClose: () => void;
-  onAddToCart: (product: Product, size: string) => void;
-  onAskStylistAboutProduct: (product: Product) => void;
-  onSelectProduct: (product: Product) => void;
+  onAddToCart: (product: GearProduct, packageOption: string) => void;
+  onAskConsultantAboutProduct: (product: GearProduct) => void;
+  onSelectProduct: (product: GearProduct) => void;
 }
 
 export function ProductModal({
   product,
-  recommendedSizeLabel,
   onClose,
   onAddToCart,
-  onAskStylistAboutProduct,
+  onAskConsultantAboutProduct,
   onSelectProduct,
 }: ProductModalProps) {
-  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedOption, setSelectedOption] = useState<string>('');
 
   useEffect(() => {
     if (!product) return;
-    if (product.sizes.includes(recommendedSizeLabel)) {
-      setSelectedSize(recommendedSizeLabel);
-    } else {
-      setSelectedSize(product.sizes[0]);
-    }
-  }, [product, recommendedSizeLabel]);
+    setSelectedOption(`${product.condition} · ${product.warranty}`);
+  }, [product]);
 
   if (!product) return null;
 
-  const pairings = product.pairWithIds
-    .map((id) => STORE_CATALOG.find((p) => p.id === id))
-    .filter((p): p is Product => Boolean(p));
+  const packageOptions = [
+    `${product.condition} · ${product.warranty}`,
+    "Trade-in (Eski texnikani topshirish bilan)",
+    "Uzum Nasiya (Muddatli to'lov)",
+  ];
+
+  const kitItems = product.kitWithIds
+    .map((id) => GEAR_CATALOG.find((p) => p.id === id))
+    .filter((p): p is GearProduct => Boolean(p));
 
   return (
     <div
@@ -47,12 +47,13 @@ export function ProductModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[920px] bg-white rounded-xl border border-[#E2E5E9] overflow-hidden my-8"
+        className="w-full max-w-[960px] bg-white rounded-xl border border-[#E2E5E9] overflow-hidden my-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E5E9]">
           <div className="text-xs font-medium text-[#4A5056]">
-            {product.category} · {product.fit} · {product.color}
+            {product.brand} · {product.category} · {product.condition}
+            {product.shutterCount ? ` (${product.shutterCount})` : ''}
           </div>
           <button
             type="button"
@@ -65,58 +66,71 @@ export function ProductModal({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12">
-          <div className="md:col-span-6 bg-[#ECEEF1] aspect-[4/3] md:aspect-auto md:min-h-[380px]">
+          <div className="md:col-span-5 bg-[#ECEEF2] aspect-[4/3] md:aspect-auto md:min-h-[400px]">
             <ProductArtwork product={product} />
           </div>
 
-          <div className="md:col-span-6 p-6 flex flex-col justify-between gap-6">
+          <div className="md:col-span-7 p-6 flex flex-col justify-between gap-5">
             <div>
-              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#14171A] mb-2">
+              <h3 className="text-2xl sm:text-3xl font-bold text-[#14171A] mb-2">
                 {product.name}
               </h3>
-              <div className="text-lg font-semibold text-[#1B365D] tabular-nums mb-4">
-                {formatUZS(product.priceUZS)}
+
+              <div className="flex items-baseline gap-3 mb-4">
+                <span className="font-mono-tech text-xl font-bold text-[#1E3A8A]">
+                  {formatUSD(product.priceUSD)}
+                </span>
+                <span className="text-sm text-[#4A5056] tabular-nums">
+                  ({formatUZS(product.priceUZS)})
+                </span>
               </div>
 
-              <p className="text-sm text-[#4A5056] leading-relaxed mb-4">{product.description}</p>
+              {/* 3 Required Expert Pillars */}
+              <div className="space-y-2.5 text-xs text-[#4A5056] py-3.5 border-y border-[#E2E5E9] mb-4">
+                <div>
+                  <span className="font-semibold text-[#14171A]">1. Sensor va sifat: </span>
+                  {product.threePillars.sensorQuality}
+                </div>
+                <div>
+                  <span className="font-semibold text-[#14171A]">2. Video imkoniyati: </span>
+                  {product.threePillars.videoCapability}
+                </div>
+                <div>
+                  <span className="font-semibold text-[#14171A]">3. Kimlar uchun ideal: </span>
+                  {product.threePillars.idealUser}
+                </div>
+              </div>
 
-              <div className="space-y-2 text-xs text-[#4A5056] py-3 border-y border-[#E2E5E9] mb-4">
-                <div>
-                  <span className="font-semibold text-[#14171A]">Mato tarkibi: </span>
-                  {product.fabric}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-4">
+                <div className="bg-[#F7F8FA] p-2.5 rounded-lg border border-[#E2E5E9]">
+                  <div className="text-[#4A5056]">Avtofokus</div>
+                  <div className="font-medium text-[#14171A] mt-0.5">{product.autofocusSpec}</div>
                 </div>
-                <div>
-                  <span className="font-semibold text-[#14171A]">Tadbir va fasl: </span>
-                  {product.occasions.join(', ')} · {product.seasons.join(', ')}
-                </div>
-                <div>
-                  <span className="font-semibold text-[#14171A]">Stilist tavsiyasi: </span>
-                  {product.stylingNote}
+                <div className="bg-[#F7F8FA] p-2.5 rounded-lg border border-[#E2E5E9]">
+                  <div className="text-[#4A5056]">Stabilizatsiya</div>
+                  <div className="font-medium text-[#14171A] mt-0.5">
+                    {product.stabilizationSpec}
+                  </div>
                 </div>
               </div>
 
               <div>
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-semibold text-[#14171A]">O&apos;lchamni tanlang</span>
-                  {product.sizes.includes(recommendedSizeLabel) && (
-                    <span className="text-[#1B365D] font-medium tabular-nums">
-                      Sizga mos: {recommendedSizeLabel}
-                    </span>
-                  )}
+                <div className="text-xs font-semibold text-[#14171A] mb-2">
+                  Xarid shartini tanlang
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((size) => (
+                  {packageOptions.map((opt) => (
                     <button
-                      key={size}
+                      key={opt}
                       type="button"
-                      onClick={() => setSelectedSize(size)}
-                      className={`px-3 py-2 text-xs font-medium rounded-lg border tabular-nums transition-colors whitespace-nowrap cursor-pointer ${
-                        selectedSize === size
-                          ? 'bg-[#1B365D] text-white border-[#1B365D]'
+                      onClick={() => setSelectedOption(opt)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                        selectedOption === opt
+                          ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
                           : 'bg-white text-[#14171A] border-[#D4D8DD] hover:border-[#14171A]'
                       }`}
                     >
-                      {size}
+                      {opt}
                     </button>
                   ))}
                 </div>
@@ -127,10 +141,10 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={() => {
-                  onAddToCart(product, selectedSize || product.sizes[0]);
+                  onAddToCart(product, selectedOption);
                   onClose();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#1B365D] hover:bg-[#142947] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-[#172D6B] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Savatga qo&apos;shish</span>
@@ -138,41 +152,56 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={() => {
-                  onAskStylistAboutProduct(product);
+                  onAskConsultantAboutProduct(product);
                   onClose();
                 }}
                 className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-[#14171A] bg-[#F1F3F5] hover:bg-[#E2E5E9] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Kombinatsiya so&apos;rash</span>
+                <span>Komplektatsiya so&apos;rash</span>
               </button>
             </div>
           </div>
         </div>
 
-        {pairings.length > 0 && (
-          <div className="px-6 py-4 bg-[#F8F9FA] border-t border-[#E2E5E9]">
+        {/* Cross-sell Komplektatsiya */}
+        {kitItems.length > 0 && (
+          <div className="px-6 py-4 bg-[#F7F8FA] border-t border-[#E2E5E9]">
             <div className="text-xs font-semibold text-[#14171A] mb-3">
-              Stilist tavsiya etadigan mos juftliklar
+              Tavsiya etilgan komplektatsiya (obyektiv, SD karta, stabilizator, chiroq)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {pairings.map((pair) => (
-                <button
-                  key={pair.id}
-                  type="button"
-                  onClick={() => onSelectProduct(pair)}
-                  className="flex items-center gap-3 p-2.5 bg-white border border-[#E2E5E9] hover:border-[#1B365D] rounded-lg text-left transition-colors cursor-pointer"
+              {kitItems.map((kit) => (
+                <div
+                  key={kit.id}
+                  className="flex items-center justify-between gap-2 p-2.5 bg-white border border-[#E2E5E9] rounded-lg"
                 >
-                  <div className="w-12 h-12 rounded-md overflow-hidden shrink-0 bg-[#ECEEF1]">
-                    <ProductArtwork product={pair} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#14171A] truncate">{pair.name}</div>
-                    <div className="text-xs text-[#1B365D] tabular-nums mt-0.5">
-                      {formatUZS(pair.priceUZS)}
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(kit)}
+                    className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+                  >
+                    <div className="w-11 h-11 rounded-md overflow-hidden shrink-0 bg-[#ECEEF2]">
+                      <ProductArtwork product={kit} />
                     </div>
-                  </div>
-                </button>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#14171A] truncate hover:text-[#1E3A8A]">
+                        {kit.name}
+                      </div>
+                      <div className="font-mono-tech text-xs text-[#1E3A8A] mt-0.5">
+                        {formatUSD(kit.priceUSD)}
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAddToCart(kit, kit.condition)}
+                    aria-label={`${kit.name} savatga qo'shish`}
+                    className="p-1.5 text-[#1E3A8A] hover:bg-[#F1F5F9] rounded-md shrink-0 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
               ))}
             </div>
           </div>

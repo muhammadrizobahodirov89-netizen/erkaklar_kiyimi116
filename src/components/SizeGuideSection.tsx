@@ -1,85 +1,93 @@
-const SIZE_ROWS = [
-  { intl: 'S', num: '46', height: '165–173 sm', weight: '58–66 kg', chest: '90–94 sm', waist: '76–80 sm' },
-  { intl: 'M', num: '48', height: '172–179 sm', weight: '67–76 kg', chest: '95–99 sm', waist: '81–85 sm' },
-  { intl: 'L', num: '50', height: '177–185 sm', weight: '77–86 kg', chest: '100–104 sm', waist: '86–90 sm' },
-  { intl: 'XL', num: '52', height: '182–190 sm', weight: '87–96 kg', chest: '105–109 sm', waist: '91–96 sm' },
-  { intl: 'XXL', num: '54', height: '186–198 sm', weight: '97–112 kg', chest: '110–116 sm', waist: '97–104 sm' },
+const TECHNICAL_TERMS = [
+  {
+    term: 'Full Frame vs APS-C (Crop)',
+    summary: 'Sensor o‘lchami va yorug‘lik sezgirligi',
+    plainUzbek:
+      "Full Frame — katta matricha (36×24 mm), qorong'uda kam shovqin beradi va fonni kuchli xiralashtiradi. APS-C (Crop 1.5x) esa ixchamroq, arzonroq va sayohat hamda bloging uchun juda qulay.",
+  },
+  {
+    term: 'FPS (Kadr/soniya)',
+    summary: '4K 30fps / 60fps / 120fps nimani anglatadi?',
+    plainUzbek:
+      "24–30 fps oddiy suhbat va kino ko'rinishi uchun yetarli. 60 fps va 120 fps esa harakatni silliq yozish hamda montajda videoni chiroyli sekinlashtirish (Slow-Mo) uchun kerak.",
+  },
+  {
+    term: 'Diafragma (f/1.4 · f/2.8 · f/4)',
+    summary: 'Yorug‘lik kuchi va orqa fon xiralashishi',
+    plainUzbek:
+      "Son qanchalik kichik bo'lsa (masalan f/1.4 yoki f/1.8), obyektiv shunchalik ko'p yorug'lik yutadi va orqa fonni (boke) chiroyli xiralashtiradi.",
+  },
+  {
+    term: 'Stabilizatsiya (IBIS / Gimbal)',
+    summary: 'Qo‘ldan tebranishsiz syomka',
+    plainUzbek:
+      "IBIS — kamera ichidagi silkinishga qarshi tizim (foto va statik kadrlar uchun). Yurib dinamik video olishda esa DJI RS 4 kabi 3-o'qli elektron stabilizator (gimbal) ishlatiladi.",
+  },
 ];
 
-const FABRIC_CARDS = [
+const STORE_GUARANTEES = [
   {
-    name: 'Italiya Merinos Juni',
-    tag: 'Kostyum va Paltolar',
+    title: '1 yillik rasmiy kafolat',
+    tag: 'Yangi va tekshirilgan B/U',
     detail:
-      "Issiqda ham, salqinda ham tana haroratini me'yorda ushlaydi, yengil va g'ijimlanishga chidamli.",
+      "Har bir yangi va kam probegli B/U texnika savdodan oldin matritsa, zatvor (probeg) va avtofokus tekshiruvidan o'tadi.",
   },
   {
-    name: "Misr Paxtasi va Zig'ir",
-    tag: "Ko'ylak va Chinolar",
+    title: 'Trade-In (Almashtirish)',
+    tag: 'Qulay yangilash',
     detail:
-      "Tabiiy havo aylanishini ta'minlaydi, terini bezovta qilmaydi va kun bo'yi ozoda ko'rinishni saqlaydi.",
+      "Eski fotoapparat yoki obyektivingizni bozor narxida baholab, yangi model uchun boshlang'ich to'lov sifatida qabul qilamiz.",
   },
   {
-    name: 'Tabiiy Buzoq Charmi',
-    tag: 'Poyabzal va Kamarlar',
+    title: "Muddatli to'lov va Perechisleniye",
+    tag: 'Jismoniy va yuridik shaxslar',
     detail:
-      "Oyoq shakliga moslashadi, Goodyear tikishi uzoq xizmat muddatini va mustahkamlikni kafolatlaydi.",
+      "Naqd, Click, Payme, Uzum Nasiya hamda korxona-tashkilotlar uchun bank o'tkazmasi (Perechisleniye) orqali rasmiy hujjatlar bilan sotamiz.",
   },
 ];
 
 export function SizeGuideSection() {
   return (
-    <section id="olchamlar" className="py-14 lg:py-16 border-b border-[#E2E5E9] bg-[#F8F9FA]">
+    <section id="atamalar" className="py-14 lg:py-16 border-b border-[#E2E5E9] bg-[#F7F8FA]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-7">
             <p className="text-xs font-medium text-[#4A5056] mb-1.5">
-              Aniq o&apos;lchovlar jadvali
+              Oddiy tilda tushuntirish
             </p>
-            <h2 className="font-display text-3xl font-semibold text-[#14171A] mb-6">
-              Erkaklar o&apos;lcham jadvali
+            <h2 className="text-3xl font-bold text-[#14171A] mb-6">
+              Texnik atamalar qo&apos;llanmasi
             </h2>
 
-            <div className="bg-white border border-[#E2E5E9] rounded-xl overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-[#E2E5E9] text-xs font-semibold text-[#4A5056] bg-[#F8F9FA]">
-                    <th className="py-3 px-4">O&apos;lcham</th>
-                    <th className="py-3 px-4">Bo&apos;y (sm)</th>
-                    <th className="py-3 px-4">Vazn (kg)</th>
-                    <th className="py-3 px-4">Ko&apos;krak</th>
-                    <th className="py-3 px-4">Bel</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E2E5E9] tabular-nums">
-                  {SIZE_ROWS.map((row) => (
-                    <tr key={row.num} className="hover:bg-[#F8F9FA]/70">
-                      <td className="py-3 px-4 font-semibold text-[#1B365D]">
-                        {row.num} ({row.intl})
-                      </td>
-                      <td className="py-3 px-4 text-[#14171A]">{row.height}</td>
-                      <td className="py-3 px-4 text-[#14171A]">{row.weight}</td>
-                      <td className="py-3 px-4 text-[#4A5056]">{row.chest}</td>
-                      <td className="py-3 px-4 text-[#4A5056]">{row.waist}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="bg-white border border-[#E2E5E9] rounded-xl divide-y divide-[#E2E5E9]">
+              {TECHNICAL_TERMS.map((item) => (
+                <div key={item.term} className="p-4 sm:p-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+                    <h3 className="font-mono-tech text-sm font-semibold text-[#1E3A8A]">
+                      {item.term}
+                    </h3>
+                    <span className="text-xs text-[#4A5056]">{item.summary}</span>
+                  </div>
+                  <p className="text-xs sm:text-[13px] text-[#4A5056] leading-relaxed">
+                    {item.plainUzbek}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <p className="text-xs font-medium text-[#4A5056] mb-1.5">Sifat kafolati</p>
-            <h2 className="font-display text-3xl font-semibold text-[#14171A] mb-6">
-              Matolar va tikilish uslubi
+            <p className="text-xs font-medium text-[#4A5056] mb-1.5">Do&apos;kon kafolati</p>
+            <h2 className="text-3xl font-bold text-[#14171A] mb-6">
+              Xizmatlar va to&apos;lov shartlari
             </h2>
 
             <div className="bg-white border border-[#E2E5E9] rounded-xl divide-y divide-[#E2E5E9]">
-              {FABRIC_CARDS.map((fab) => (
-                <div key={fab.name} className="p-4">
-                  <div className="text-xs text-[#4A5056] mb-0.5">{fab.tag}</div>
-                  <div className="text-sm font-semibold text-[#14171A] mb-1">{fab.name}</div>
-                  <p className="text-xs text-[#4A5056] leading-relaxed">{fab.detail}</p>
+              {STORE_GUARANTEES.map((g) => (
+                <div key={g.title} className="p-4 sm:p-5">
+                  <div className="text-xs text-[#4A5056] mb-0.5">{g.tag}</div>
+                  <div className="text-sm font-semibold text-[#14171A] mb-1">{g.title}</div>
+                  <p className="text-xs text-[#4A5056] leading-relaxed">{g.detail}</p>
                 </div>
               ))}
             </div>

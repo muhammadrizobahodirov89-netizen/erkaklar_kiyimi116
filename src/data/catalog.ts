@@ -1,233 +1,259 @@
-import { FitStyle, Product, SizeRecommendation, StoreInfo } from '../types';
+import type { GearProduct, StoreInfo } from '../types';
 
 export const DEFAULT_STORE_INFO: StoreInfo = {
-  name: 'Sarbon Menswear',
-  address: "Toshkent sh., Amir Temur shoh ko'chasi, 48 (Mo'ljal: Minor metro)",
-  hours: 'Har kuni 10:00 dan 22:00 gacha',
-  delivery: 'Toshkent ichida 2 soatda (bepul 1 mln so‘mdan yuqori), viloyatlarga 1-2 kunda',
-  payment: 'Naqd, Click, Payme, Uzum Nasiya',
-  contact: '+998 90 123 45 67 · @sarbon_menswear',
+  name: 'Kadr Pro',
+  assortment: 'Sony, Canon, Nikon, Fujifilm, DJI (dron va stabilizatorlar), Godox (chiroqlar), obyektivlar',
+  services: "Trade-in (eski kamerani yangisiga almashtirish), Muddatli to'lov (Nasiya), 1 yillik rasmiy kafolat",
+  address: "Toshkent sh., Shayxontohur tumani, Navoiy ko'chasi, 24 (Mo'ljal: Malika / Xadra)",
+  hours: 'Har kuni 10:00 dan 21:00 gacha',
+  delivery: "Toshkent bo'ylab bepul va xavfsiz kuryerlik xizmati, viloyatlarga sug'urtalangan pochta orqali 1-2 kunda",
+  payment: "Naqd, Click, Payme, Uzum Nasiya, Bank o'tkazmasi (Perechisleniye)",
+  contact: '+998 90 987 65 43 · @kadrpro_uz',
 };
 
-export const HERO_IMAGE_PATH = '/src/assets/images/hero_menswear_atelier_1797089588454.jpg';
+export const HERO_IMAGE_PATH = '/src/assets/images/hero_camera_studio_1797090000205.jpg';
 
-export const STORE_CATALOG: Product[] = [
+export const GEAR_CATALOG: GearProduct[] = [
   {
-    id: 'merino-navy-suit',
-    name: 'Milano To‘q Ko‘k Merinos Kostyum',
-    category: 'Kostyum va Pijak',
-    priceUZS: 3450000,
-    fabric: '100% Italiya merinos juni (Super 120s)',
-    fit: 'Slim fit',
-    occasions: ['Ofis', "To'y/Bazm"],
-    seasons: ['Barcha fasllar', 'Kuz-Qish'],
-    sizes: ['46 (S)', '48 (M)', '50 (L)', '52 (XL)', '54 (XXL)'],
-    color: "To'q ko'k",
-    swatchHex: '#1B365D',
-    image: '/src/assets/images/product_navy_suit_1797089588400.jpg',
-    garmentSilhouette: 'suit',
-    description:
-      "Nafas oluvchi tabiiy merinos junidan tikilgan ikki tugmali klassik to'plam. Yelka chizig'i tartibli va uzoq kun davomida g'ijimlanmaydi.",
-    stylingNote: "Oq zig'ir-paxta ko'ylak va to'q jigarrang lofer bilan ofis hamda tantanalar uchun benuqson uyg'unlik.",
-    pairWithIds: ['ivory-linen-shirt', 'espresso-penny-loafers', 'espresso-belt-watch'],
-    stockTag: 'Yangi kolleksiya',
+    id: 'sony-a7iv-kit',
+    name: 'Sony Alpha 7 IV + 24-70mm f/2.8 GM II',
+    brand: 'Sony',
+    category: 'Kameralar',
+    priceUSD: 2350,
+    priceUZS: 29850000,
+    condition: 'Yangi (Korobka)',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '33 MP Full Frame Exmor R',
+    videoSpec: '4K 60fps · 10-bit 4:2:2 · S-Log3',
+    autofocusSpec: '759 nuqtali Real-Time Eye AF (Odamlarga va hayvonlarga)',
+    stabilizationSpec: '5.5 stop 5-o‘qli IBIS (Aktiv rejim)',
+    idealFor: "To'y, tijorat video va universal foto-video syomka",
+    purposes: ["To'y va tadbirlar", 'YouTube / Reels', 'Studiya foto'],
+    directions: ['Foto + Video', 'Video', 'Foto'],
+    threePillars: {
+      sensorQuality:
+        "33 MP Full Frame (to'liq kadr) sensori qorong'u to'yxonalarda ham shovqinsiz, tiniq va boy rangli kadrlar beradi.",
+      videoCapability:
+        '10-bit 4:2:2 rang chuqurligi va 4K 60fps yozuvi montajda ranglarni professional darajada bo‘yash imkonini beradi.',
+      idealUser:
+        "To'y videograflari, tijorat fotograf va YouTube kontent yaratuvchilar uchun eng ishonchli universal gibrid.",
+    },
+    image: '/src/assets/images/product_sony_a7iv_1797090001331.jpg',
+    schematicType: 'mirrorless',
+    kitWithIds: ['sony-fe-85-gm', 'dji-rs4-mic-bundle', 'prime-50-sd-battery-kit'],
+    tag: 'Eng ko‘p tanlangan',
   },
   {
-    id: 'ivory-linen-shirt',
-    name: "Fil Suyagi Rangli Paxta-Zig'ir Ko'ylak",
-    category: "Ko'ylak",
-    priceUZS: 590000,
-    fabric: "70% Misr paxtasi · 30% Zig'ir",
-    fit: 'Classic',
-    occasions: ['Ofis', 'Kundalik', "To'y/Bazm"],
-    seasons: ['Bahor-Yoz', 'Barcha fasllar'],
-    sizes: ['46 (S)', '48 (M)', '50 (L)', '52 (XL)', '54 (XXL)'],
-    color: 'Fil suyagi',
-    swatchHex: '#EDE9E0',
-    image: '/src/assets/images/product_linen_shirt_1797089588942.jpg',
-    garmentSilhouette: 'shirt',
-    description:
-      "Tabiiy paxta va zig'ir tolalari aralashmasidan tikilgan yoqasi tugmali ko'ylak. Issiq havoda terini salqin tutadi va badan shaklini chiroyli ko'rsatadi.",
-    stylingNote: "Kostyum ichidan ham, qum rangli chino shim bilan yengini shimarib kiyishga ham mos.",
-    pairWithIds: ['stone-charcoal-chinos', 'merino-navy-suit', 'espresso-penny-loafers'],
-    stockTag: 'Mavsum xiti',
-  },
-  {
-    id: 'stone-charcoal-chinos',
-    name: 'Grafit va Qum Rangli Chino Shim',
-    category: 'Shim',
-    priceUZS: 680000,
-    fabric: '98% Yuqori navli paxta · 2% Elastan',
-    fit: 'Slim fit',
-    occasions: ['Ofis', 'Kundalik'],
-    seasons: ['Bahor-Yoz', 'Kuz-Qish', 'Barcha fasllar'],
-    sizes: ['46 (S)', '48 (M)', '50 (L)', '52 (XL)', '54 (XXL)'],
-    color: 'Grafit / Qum rang',
-    swatchHex: '#4A4D50',
-    image: '/src/assets/images/product_chinos_trousers_1797089589329.jpg',
-    garmentSilhouette: 'trousers',
-    description:
-      "Ikki foiz elastan qo'shilgan zich paxta matosi harakatda erkinlik beradi, tizza qismida cho'zilib ketmaydi.",
-    stylingNote: "Smart-casual obrazlar uchun ko'ylak yoki trikotaj polo bilan ajoyib moslashadi.",
-    pairWithIds: ['ivory-linen-shirt', 'espresso-penny-loafers', 'espresso-belt-watch'],
-  },
-  {
-    id: 'espresso-penny-loafers',
-    name: 'Espresso Charm Penny Loferlar',
-    category: 'Poyabzal',
-    priceUZS: 1450000,
-    fabric: '100% Tabiiy buzoq charmi (Goodyear tikish)',
-    fit: 'Classic',
-    occasions: ['Ofis', 'Kundalik', "To'y/Bazm"],
-    seasons: ['Bahor-Yoz', 'Kuz-Qish', 'Barcha fasllar'],
-    sizes: ['40', '41', '42', '43', '44'],
-    color: "To'q jigarrang (Espresso)",
-    swatchHex: '#3E2B23',
-    image: '/src/assets/images/product_leather_loafers_1797089589068.jpg',
-    garmentSilhouette: 'shoes',
-    description:
-      "Qo'lda sayqallangan tabiiy charm va nafas oluvchi charm taglik. Kun bo'yi oyoqni charchatmaydi.",
-    stylingNote: "To'q ko'k kostyum hamda qum rangli chino shimlar bilan eng universal juftlik.",
-    pairWithIds: ['espresso-belt-watch', 'merino-navy-suit', 'stone-charcoal-chinos'],
-  },
-  {
-    id: 'espresso-belt-watch',
-    name: 'Charm Kamar va Minimalist Soat To‘plami',
-    category: 'Aksessuar',
-    priceUZS: 920000,
-    fabric: "Tabiiy donador charm · Po'lat korpusli soat",
-    fit: 'Classic',
-    occasions: ['Ofis', 'Kundalik', "To'y/Bazm"],
-    seasons: ['Barcha fasllar'],
-    sizes: ['105 sm (S-M)', '115 sm (L-XL)', '125 sm (XXL)'],
-    color: 'Espresso / Kumush',
-    swatchHex: '#2C241E',
-    image: '/src/assets/images/product_leather_accessories_1797089589535.jpg',
-    garmentSilhouette: 'accessories',
-    description:
-      "Poyabzal rangiga mos to'q jigarrang charm kamar va har qanday klassik hamda kundalik obrazni yakunlovchi kumush siferblatli soat.",
-    stylingNote: "Kamar rangi poyabzal rangi bilan bir xil bo'lishi obrazni darhol tartibli va qimmat ko'rsatadi.",
-    pairWithIds: ['espresso-penny-loafers', 'merino-navy-suit', 'ivory-linen-shirt'],
-  },
-  {
-    id: 'oxford-sky-shirt',
-    name: "Osmon Ko'k Oksford Ko'ylak",
-    category: "Ko'ylak",
-    priceUZS: 540000,
-    fabric: '100% Organik taroqli paxta (Oxford)',
-    fit: 'Slim fit',
-    occasions: ['Ofis', 'Kundalik'],
-    seasons: ['Barcha fasllar'],
-    sizes: ['46 (S)', '48 (M)', '50 (L)', '52 (XL)', '54 (XXL)'],
-    color: "Och ko'k",
-    swatchHex: '#7A99B8',
+    id: 'canon-r6-ii-body',
+    name: 'Canon EOS R6 Mark II (Body)',
+    brand: 'Canon',
+    category: 'Kameralar',
+    priceUSD: 2190,
+    priceUZS: 27810000,
+    condition: 'Yangi (Korobka)',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '24.2 MP Full Frame CMOS',
+    videoSpec: '4K 60fps (6K oversampling) · C-Log 3',
+    autofocusSpec: 'Dual Pixel CMOS AF II (40 kadr/s tezlik)',
+    stabilizationSpec: '8.0 stopgacha ichki IBIS stabilizatsiya',
+    idealFor: "To'y va tezkor reportajlar, qizishsiz uzoq video",
+    purposes: ["To'y va tadbirlar", 'Studiya foto'],
+    directions: ['Foto + Video', 'Foto', 'Video'],
+    threePillars: {
+      sensorQuality:
+        "24.2 MP Full Frame sensori va Canon'ning tabiiy teri ranglari (Skin Tones) portret va to'y suratlarida alohida ajralib turadi.",
+      videoCapability:
+        "6K dan siqilgan o'ta tiniq 4K 60fps video, qizib ketishsiz uzoq syomka va qo'lda barqaror suratga olish (8 stop IBIS).",
+      idealUser:
+        "Harakatdagi kadrlarni ushlaydigan to'y fotograflari va rang tuzatishga kam vaqt sarflamoqchi bo'lgan videograflar uchun.",
+    },
     image: null,
-    garmentSilhouette: 'shirt',
-    description:
-      "Zich to'qilgan oksford paxtasidan tikilgan ko'ylak. Yuvilgandan keyin shaklini saqlaydi va dazmollash oson.",
-    stylingNote: "Grafit chino shim va jigarrang kamar bilan ofis kundaligi uchun mukammal.",
-    pairWithIds: ['stone-charcoal-chinos', 'espresso-belt-watch', 'merino-navy-suit'],
+    schematicType: 'mirrorless',
+    kitWithIds: ['prime-50-sd-battery-kit', 'dji-rs4-mic-bundle', 'godox-sl150w-iii'],
+    tag: 'Yangi',
   },
   {
-    id: 'cashmere-knit-polo',
-    name: 'Kuzgi Merinos-Kaşmir Trikotaj Polo',
-    category: "Ko'ylak",
-    priceUZS: 780000,
-    fabric: '85% Merinos juni · 15% Kaşmir',
-    fit: 'Oversize',
-    occasions: ['Kundalik', 'Ofis', 'Sport'],
-    seasons: ['Kuz-Qish'],
-    sizes: ['46 (S)', '48 (M)', '50 (L)', '52 (XL)', '54 (XXL)'],
-    color: 'Kulrang Antratsit',
-    swatchHex: '#343A40',
-    image: null,
-    garmentSilhouette: 'knitwear',
-    description:
-      "Yumshoq kaşmir qo'shilgan zamonaviy erkin (Oversize) bichimdagi trikotaj polo. Pijak ostidan ham, alohida ham kiyish mumkin.",
-    stylingNote: "Qum rangli shim va loferlar bilan kuzgi shahar uslubini yaratadi.",
-    pairWithIds: ['stone-charcoal-chinos', 'espresso-penny-loafers', 'camel-wool-coat'],
+    id: 'fujifilm-xs20-vlog',
+    name: 'Fujifilm X-S20 + XF 23mm f/2 R WR',
+    brand: 'Fujifilm',
+    category: 'Kameralar',
+    priceUSD: 1420,
+    priceUZS: 18030000,
+    condition: 'Yangi (Korobka)',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '26.1 MP APS-C (Crop 1.5x) X-Trans 4',
+    videoSpec: '6.2K 30fps · 4K 60fps · Vlog rejimi',
+    autofocusSpec: 'AI obyekt aniqlovchi tezkor avtofokus',
+    stabilizationSpec: '7.0 stop 5-o‘qli IBIS',
+    idealFor: 'YouTube, Reels, sayohat va boshlang‘ich bloging',
+    purposes: ['YouTube / Reels', 'Sayohat', "Boshlang'ich"],
+    directions: ['Video', 'Foto + Video'],
+    threePillars: {
+      sensorQuality:
+        "Yengil APS-C (1.5x Crop) sensori va 20 ta tayyor Film Simulation rang filtrlari montajisiz ham kino sifatli rasm chiqaradi.",
+      videoCapability:
+        "Yon tomonga aylanadigan ekran, 4K 60fps va alohida 'Product Priority' fokus rejimi bir o'zi syomka qiladigan blogerlar uchun qulay.",
+      idealUser:
+        "YouTube, Instagram Reels va sayohat uchun eng yengil, qulay va batareyasi uzoq yetadigan kamera.",
+    },
+    image: '/src/assets/images/product_fujifilm_xs20_1797090000387.jpg',
+    schematicType: 'mirrorless',
+    kitWithIds: ['dji-rs4-mic-bundle', 'prime-50-sd-battery-kit'],
+    tag: 'Vlogerlar tanlovi',
   },
   {
-    id: 'camel-wool-coat',
-    name: 'Klassik Tuya Juni Kuz-Qish Paltosi',
-    category: 'Kostyum va Pijak',
-    priceUZS: 2950000,
-    fabric: '80% Tabiiy jun · 20% Kaşmir astar bilan',
-    fit: 'Classic',
-    occasions: ['Ofis', "To'y/Bazm", 'Kundalik'],
-    seasons: ['Kuz-Qish'],
-    sizes: ['46 (S)', '48 (M)', '50 (L)', '52 (XL)', '54 (XXL)'],
-    color: 'To‘q kulrang Slate',
-    swatchHex: '#252B31',
+    id: 'nikon-z6iii-used',
+    name: 'Nikon Z6 III (Body)',
+    brand: 'Nikon',
+    category: 'Kameralar',
+    priceUSD: 1980,
+    priceUZS: 25150000,
+    condition: 'B/U (Kam probeg)',
+    shutterCount: '3 800 kadr',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '24.5 MP Partially Stacked Full Frame',
+    videoSpec: '6K 60fps N-RAW · 4K 120fps',
+    autofocusSpec: '3D Tracking EXPEED 7 avtofokus',
+    stabilizationSpec: '8.0 stop VR IBIS',
+    idealFor: "Kinematografik sekinlashtirilgan video va studiya fotosessiyasi",
+    purposes: ['Studiya foto', "To'y va tadbirlar", 'YouTube / Reels'],
+    directions: ['Video', 'Foto + Video'],
+    threePillars: {
+      sensorQuality:
+        "Tezkor Partially Stacked Full Frame sensori harakatlanayotgan obyektlarni buzilishsiz (rolling shutter'siz) muhrlaydi. Probegi bor-yo'g'i 3 800 kadr!",
+      videoCapability:
+        "To'g'ridan-to'g'ri xotira kartasiga 6K RAW va 4K 120fps (sekinlashtirilgan) video yozish imkoniyati.",
+      idealUser:
+        "Katta byudjet sarflamasdan flagman darajasidagi video va tezkor fokus xohlovchi mutaxassislar uchun.",
+    },
     image: null,
-    garmentSilhouette: 'coat',
-    description:
-      "Sovuq havoda issiq tutuvchi, kostyum ustidan bemalol kiyiladigan to'g'ri bichimli palto.",
-    stylingNote: "To'q ko'k kostyum yoki antratsit polo ustidan kiyilganda salobatli ko'rinish beradi.",
-    pairWithIds: ['cashmere-knit-polo', 'merino-navy-suit', 'espresso-penny-loafers'],
+    schematicType: 'mirrorless',
+    kitWithIds: ['dji-rs4-mic-bundle', 'godox-sl150w-iii', 'prime-50-sd-battery-kit'],
+    tag: 'B/U · Ideal holat',
+  },
+  {
+    id: 'sony-fe-85-gm',
+    name: 'Sony FE 85mm f/1.4 GM Portret Obyektivi',
+    brand: 'Sony',
+    category: 'Obyektivlar',
+    priceUSD: 1380,
+    priceUZS: 17520000,
+    condition: 'B/U (Kam probeg)',
+    shutterCount: 'Optika toza, tirnalishsiz',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: 'Full Frame E-Mount Fix Obyektiv',
+    videoSpec: 'Silliq diafragma halqasi · Kinosifat boke',
+    autofocusSpec: 'Sony Eye AF bilan to‘liq mos',
+    stabilizationSpec: 'Kamera IBIS bilan ishlaydi',
+    idealFor: "Studiya portretlari, kelin-kuyov fotosessiyasi va chuqur orqa fon xiralashishi",
+    purposes: ["To'y va tadbirlar", 'Studiya foto'],
+    directions: ['Foto', 'Foto + Video'],
+    threePillars: {
+      sensorQuality:
+        "f/1.4 keng diafragma orqa fonni yumshoq xiralashtiradi (boke) va kam yorug'likda ham yorqin surat oladi.",
+      videoCapability:
+        'Mexanik silliq diafragma boshqaruvi intervyu va badiiy kadrlarda fokusni mayin o‘tkazadi.',
+      idealUser:
+        "Portret, fashion va to'y fotograflari uchun eng yuqori darajadagi G Master optikasi.",
+    },
+    image: '/src/assets/images/product_canon_r6ii_1797090001880.jpg',
+    schematicType: 'lens',
+    kitWithIds: ['sony-a7iv-kit', 'prime-50-sd-battery-kit', 'godox-sl150w-iii'],
+    tag: 'B/U · Kafolatli',
+  },
+  {
+    id: 'dji-rs4-mic-bundle',
+    name: 'DJI RS 4 Stabilizator + Simsiz Mikrofon To‘plami',
+    brand: 'DJI',
+    category: 'Dron va Stabilizator',
+    priceUSD: 760,
+    priceUZS: 9650000,
+    condition: 'Yangi (Korobka)',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '3 kg yuk ko‘taruvchi 3-o‘qli Gimbal + 2 kanalli mikrofon',
+    videoSpec: 'Vertikal (Reels) va gorizontal tezkor almashtirish',
+    autofocusSpec: 'Bluetooth shatterni boshqarish',
+    stabilizationSpec: '4-avlod RS tebranishga qarshi algoritm',
+    idealFor: "Yurib video olish, to'y kliplari, intervyu va Reels syomka",
+    purposes: ["To'y va tadbirlar", 'YouTube / Reels', 'Sayohat'],
+    directions: ['Video', 'Foto + Video'],
+    threePillars: {
+      sensorQuality:
+        "3 kg gacha bo'lgan Full Frame kamera va katta obyektivlarni ham muvozanatda bemalol ushlaydi.",
+      videoCapability:
+        "Qo'shimcha qismlarsiz kamerani vertikal (9:16 Reels) holatga 10 soniyada o'tkazish + toza simsiz ovoz yozish.",
+      idealUser:
+        "To'y videograflari va dinamik Reels/YouTube video oluvchi barcha operatorlar uchun zarur to'plam.",
+    },
+    image: '/src/assets/images/product_dji_rs4_mic_1797090000648.jpg',
+    schematicType: 'gimbal',
+    kitWithIds: ['sony-a7iv-kit', 'fujifilm-xs20-vlog', 'prime-50-sd-battery-kit'],
+    tag: 'Komplekt',
+  },
+  {
+    id: 'prime-50-sd-battery-kit',
+    name: '50mm f/1.8 Fix + SD UHS-II 128GB + Batareya To‘plami',
+    brand: 'SanDisk / Sony',
+    category: 'Komplektatsiya',
+    priceUSD: 340,
+    priceUZS: 4320000,
+    condition: 'Yangi (Korobka)',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '50mm f/1.8 Fix + 300 MB/s UHS-II karta + NP-FZ100',
+    videoSpec: '4K 60fps / 120fps uzilishsiz yozish tezligi (V90/V60)',
+    autofocusSpec: 'Tezkor STM/Linear motor',
+    stabilizationSpec: 'Yorug‘lik kuchi f/1.8 tufayli tez vyderjka',
+    idealFor: "Yangi kamera oluvchilar uchun tayyor boshlang'ich komplektatsiya",
+    purposes: ["Boshlang'ich", 'YouTube / Reels', 'Sayohat', "To'y va tadbirlar"],
+    directions: ['Foto + Video', 'Foto', 'Video'],
+    threePillars: {
+      sensorQuality:
+        "50mm f/1.8 obyektiv inson ko'ziga eng tabiiy ko'rinadigan portret va kundalik kadrlarni yaratadi.",
+      videoCapability:
+        "300 MB/s tezlikdagi UHS-II SD karta 4K 10-bit videolarda qotib qolmasdan yozishni kafolatlaydi.",
+      idealUser:
+        "Har bir yangi kamera egasi uchun bo'lishi shart bo'lgan 3 ta asosiy qo'shimcha bir joyda.",
+    },
+    image: '/src/assets/images/product_lens_kit_sd_1797090000040.jpg',
+    schematicType: 'kit',
+    kitWithIds: ['sony-a7iv-kit', 'fujifilm-xs20-vlog', 'dji-rs4-mic-bundle'],
+    tag: 'Foydali to‘plam',
+  },
+  {
+    id: 'godox-sl150w-iii',
+    name: 'Godox SL150W III Studiya Chirog‘i + Shtativ va Softbox',
+    brand: 'Godox',
+    category: 'Chiroq va Audio',
+    priceUSD: 410,
+    priceUZS: 5210000,
+    condition: 'Yangi (Korobka)',
+    warranty: '1 yillik rasmiy kafolat',
+    sensorOrType: '150W COB LED (5600K) · CRI 96+ / TLCI 97+',
+    videoSpec: 'Shovqinsiz (Silent) rejim — mikrofonga xalaqit bermaydi',
+    autofocusSpec: 'Doimiy yorug‘lik bilan kamera avtofokusini kuchaytiradi',
+    stabilizationSpec: 'Kuchli alyuminiy 2.8m shtativ to‘plamda',
+    idealFor: 'YouTube studiya, intervyu, mahsulot va portret syomkasi',
+    purposes: ['Studiya foto', 'YouTube / Reels', "Boshlang'ich"],
+    directions: ['Video', 'Foto + Video', 'Foto'],
+    threePillars: {
+      sensorQuality:
+        "CRI 96+ rang aniqligi teri va mahsulot ranglarini tabiiy uzatadi, kamera ISO'sini pasaytirib shovqinni yo'qotadi.",
+      videoCapability:
+        "Ventilyatorni o'chirish (Silent) rejimi podkast va YouTube yozuvlarida mutlaq sukunat beradi.",
+      idealUser:
+        "Uy studiyasi, podkast, Reels va tijorat foto-video studiya ochayotganlar uchun tayyor yechim.",
+    },
+    image: null,
+    schematicType: 'light',
+    kitWithIds: ['sony-a7iv-kit', 'canon-r6-ii-body', 'dji-rs4-mic-bundle'],
+    tag: 'Studiya to‘plami',
   },
 ];
 
-export function formatUZS(amount: number): string {
-  return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so'm`;
+export function formatUSD(amount: number): string {
+  return `$${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`;
 }
 
-export function calculateMensSize(
-  heightCm: number,
-  weightKg: number,
-  fit: FitStyle = 'Classic'
-): SizeRecommendation {
-  // Tailored menswear sizing matrix combining height & weight with fit preference
-  const score = weightKg * 0.72 + (heightCm - 150) * 0.38;
-  const fitOffset = fit === 'Oversize' ? 3 : fit === 'Slim fit' ? -1.5 : 0;
-  const adjusted = score + fitOffset;
-
-  if (adjusted < 61) {
-    return {
-      intl: 'S',
-      numeric: 46,
-      label: '46 (S)',
-      chestCm: '90–94 sm',
-      waistCm: '76–80 sm',
-      note: "Ixcham va yelkaga aniq o'tiradigan bichim.",
-    };
-  }
-  if (adjusted < 70) {
-    return {
-      intl: 'M',
-      numeric: 48,
-      label: '48 (M)',
-      chestCm: '95–99 sm',
-      waistCm: '81–85 sm',
-      note: "Ko'pchilik erkaklar qomatiga eng muvozanatli tushadigan o'lcham.",
-    };
-  }
-  if (adjusted < 80) {
-    return {
-      intl: 'L',
-      numeric: 50,
-      label: '50 (L)',
-      chestCm: '100–104 sm',
-      waistCm: '86–90 sm',
-      note: "Yelka va ko'krak qismida qulay harakat erkinligini ta'minlaydi.",
-    };
-  }
-  if (adjusted < 90) {
-    return {
-      intl: 'XL',
-      numeric: 52,
-      label: '52 (XL)',
-      chestCm: '105–109 sm',
-      waistCm: '91–96 sm',
-      note: "Keng yelkalar va baland bo'y uchun kengaytirilgan qulay proporsiya.",
-    };
-  }
-  return {
-    intl: 'XXL',
-    numeric: 54,
-    label: '54 (XXL)',
-    chestCm: '110–116 sm',
-    waistCm: '97–104 sm',
-    note: "To'liq qomat uchun erkin va nafas oluvchi kesim.",
-  };
+export function formatUZS(amount: number): string {
+  return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so'm`;
 }

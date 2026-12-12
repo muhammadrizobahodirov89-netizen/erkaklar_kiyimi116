@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { Product } from '../types';
+import type { GearProduct } from '../types';
 
 interface ProductArtworkProps {
-  product: Product;
+  product: GearProduct;
   className?: string;
 }
 
@@ -23,85 +23,47 @@ export function ProductArtwork({ product, className = '' }: ProductArtworkProps)
 
   return (
     <div
-      className={`w-full h-full flex flex-col items-center justify-center relative overflow-hidden bg-[#ECEEF1] text-[#14171A] ${className}`}
+      className={`w-full h-full flex flex-col items-center justify-center relative overflow-hidden bg-[#ECEEF2] text-[#14171A] ${className}`}
     >
       <div
-        className="absolute inset-0 opacity-35"
+        className="absolute inset-0 opacity-40"
         style={{
           backgroundImage:
-            'repeating-linear-gradient(45deg, rgba(20,23,26,0.04) 0px, rgba(20,23,26,0.04) 1px, transparent 1px, transparent 10px)',
+            'radial-gradient(rgba(20,23,26,0.08) 1px, transparent 1px)',
+          backgroundSize: '14px 14px',
         }}
       />
-      <div className="relative z-10 flex flex-col items-center gap-3 px-6 text-center">
-        <GarmentSilhouetteSVG type={product.garmentSilhouette} swatchHex={product.swatchHex} />
-        <div className="flex items-center gap-2 text-xs text-[#4A5056]">
-          <span
-            className="inline-block w-3 h-3 rounded-sm border border-black/15 shrink-0"
-            style={{ backgroundColor: product.swatchHex }}
-          />
-          <span>{product.color}</span>
+      <div className="relative z-10 flex flex-col items-center gap-2.5 px-5 text-center">
+        <GearSchematicSVG type={product.schematicType} />
+        <div className="font-mono-tech text-[11px] font-medium text-[#4A5056]">
+          {product.brand} · {product.condition}
         </div>
       </div>
     </div>
   );
 }
 
-function GarmentSilhouetteSVG({
-  type,
-  swatchHex,
-}: {
-  type: Product['garmentSilhouette'];
-  swatchHex: string;
-}) {
-  if (type === 'coat') {
+function GearSchematicSVG({ type }: { type: GearProduct['schematicType'] }) {
+  if (type === 'light') {
     return (
-      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-        <path
-          d="M34 14L48 22L62 14L76 24L84 62L72 65L68 38V82H28V38L24 65L12 62L20 24L34 14Z"
-          fill={swatchHex}
-          fillOpacity="0.16"
-          stroke="#14171A"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path d="M48 22V82M38 20L48 36L58 20" stroke="#14171A" strokeWidth="1.5" strokeLinejoin="round" />
-        <circle cx="44" cy="48" r="1.5" fill="#14171A" />
-        <circle cx="44" cy="58" r="1.5" fill="#14171A" />
-      </svg>
-    );
-  }
-
-  if (type === 'knitwear') {
-    return (
-      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-        <path
-          d="M35 16C39 22 57 22 61 16L76 26L84 50L72 54L67 37V78H29V37L24 54L12 50L20 26L35 16Z"
-          fill={swatchHex}
-          fillOpacity="0.18"
-          stroke="#14171A"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path d="M40 19L48 33L56 19M48 27V39" stroke="#14171A" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M29 73H67" stroke="#14171A" strokeWidth="1.2" strokeDasharray="2 2" />
+      <svg width="96" height="84" viewBox="0 0 96 84" fill="none" aria-hidden="true">
+        <rect x="26" y="18" width="44" height="30" rx="4" fill="#1E3A8A" fillOpacity="0.1" stroke="#14171A" strokeWidth="1.5" />
+        <path d="M16 14L26 22V44L16 52V14Z" fill="#14171A" fillOpacity="0.08" stroke="#14171A" strokeWidth="1.5" strokeLinejoin="round" />
+        <circle cx="52" cy="33" r="6" stroke="#1E3A8A" strokeWidth="1.5" />
+        <path d="M48 48V74M48 64L34 76M48 64L62 76" stroke="#14171A" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     );
   }
 
   return (
-    <svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-      <path
-        d="M36 15L48 21L60 15L75 24L84 52L73 56L67 36V79H29V36L23 56L12 52L21 24L36 15Z"
-        fill={swatchHex}
-        fillOpacity="0.18"
-        stroke="#14171A"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path d="M36 15L48 28L60 15M48 28V79" stroke="#14171A" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="48" cy="40" r="1.4" fill="#14171A" />
-      <circle cx="48" cy="52" r="1.4" fill="#14171A" />
-      <circle cx="48" cy="64" r="1.4" fill="#14171A" />
+    <svg width="104" height="84" viewBox="0 0 104 84" fill="none" aria-hidden="true">
+      <rect x="14" y="24" width="76" height="44" rx="5" fill="#1E3A8A" fillOpacity="0.08" stroke="#14171A" strokeWidth="1.5" />
+      <path d="M36 24L41 14H63L68 24" stroke="#14171A" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="54" cy="46" r="15" fill="white" fillOpacity="0.7" stroke="#14171A" strokeWidth="1.5" />
+      <circle cx="54" cy="46" r="9" stroke="#1E3A8A" strokeWidth="1.5" />
+      <circle cx="54" cy="46" r="3" fill="#1E3A8A" />
+      <rect x="22" y="19" width="9" height="5" rx="1" fill="#14171A" />
+      <circle cx="79" cy="33" r="2.2" fill="#1E3A8A" />
     </svg>
   );
 }
