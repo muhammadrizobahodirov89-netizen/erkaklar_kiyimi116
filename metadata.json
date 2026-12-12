@@ -1,0 +1,6 @@
+{
+  "name": "Sarbon Menswear",
+  "description": "Erkaklar kiyim do'koni va shaxsiy AI stilist-konsultant — o'lcham tanlash, kiyim kombinatsiyalari va tezkor buyurtma.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
